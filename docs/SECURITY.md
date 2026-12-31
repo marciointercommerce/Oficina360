@@ -14,6 +14,10 @@
 - Vínculos, perfis, convites e assinaturas não aceitam escrita direta; só pelas funções validadas.
 - Limite de usuários do plano conferido com trava, resistente a requisições simultâneas.
 
+## Catálogo e fotos
+- O catálogo mestre não tem coluna de preço, custo ou fornecedor; um teste confere. A sugestão mostra ao administrador central o nome da oficina, nunca às outras.
+- Fotos em bucket privado, só JPEG, PNG e WebP, com leitura e envio limitados à própria empresa.
+
 ## Chaves
 O aplicativo leva só a URL e a chave *publishable*. A chave secreta ignora o RLS: nunca no aplicativo, no repositório ou em conversas. As chaves que aparecem no ambiente local são as de demonstração, públicas, do próprio Supabase.
 
@@ -26,6 +30,7 @@ Feito: coleta mínima, isolamento, trilha de alterações, fontes e scripts serv
 **Pendente, obrigatório antes de clientes reais:**
 - Política de privacidade, termos e registro de consentimento (com revisão jurídica).
 - Atendimento a pedidos de acesso, correção e exclusão.
+- Clientes das oficinas: a trilha de auditoria guarda nome, documento e contato alterados.
 - Prazo de retenção. A trilha contém dados pessoais e hoje cresce sem limite; definir prazo e anonimização.
 - Contrato com as oficinas: elas controlam os dados dos clientes, a plataforma opera.
 

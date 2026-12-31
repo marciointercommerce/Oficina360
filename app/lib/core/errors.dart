@@ -32,10 +32,14 @@ String friendlyError(Object e) {
     if (e.code == '42501') {
       return e.hint == 'privilege_escalation' ? e.message : 'Você não tem permissão para esta ação.';
     }
+    if (e.code == 'PGRST116') return 'Este registro mudou ou não existe mais. Recarregue a página.';
+    if (e.code == '23505') return 'Já existe um cadastro com esses dados (documento, placa ou código).';
+    if (e.code == '23503') return 'Este registro tem histórico vinculado e não pode ser excluído. Arquive-o.';
     if (e.code == '23514') return 'Algum campo tem um valor inválido. Revise e tente novamente.';
     if (e.code == 'PGRST301' || e.code == 'PGRST303') return 'Sua sessão expirou. Entre novamente.';
     return 'O servidor não conseguiu concluir a operação. Tente novamente.';
   }
+  if (e is StorageException) return 'Não foi possível enviar ou abrir a foto. Verifique o tamanho e o espaço do plano.';
   return _offline;
 }
 

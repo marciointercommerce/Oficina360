@@ -1,37 +1,10 @@
 // Fluxo completo no navegador: admin central cadastra a oficina, o dono cria a
 // conta pelo convite, confirma o e-mail e administra a equipe.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { serve } from './serve.mjs';
+import { button, choose, fill, go, open, problems, run, shot, text } from './browser.mjs';
 import { newPlatformAdmin, newCnpj, db, PASSWORD } from '../backend/helpers.js';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
-const SHOTS = process.env.SHOTS;
-const BASE = 'http://127.0.0.1:8080', MAIL = 'http://127.0.0.1:54324/api/v1';
-const server = await serve();
-const browser = await chromium.launch();
-const problems = [];
-
-async function open(viewport, url = '/') {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: SHOTS ? 2 : 1, locale: 'pt-BR' });
-  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
-  const page = await ctx.newPage();
-  page.on('console', m => m.type() === 'error' && problems.push(m.text()));
-  page.on('pageerror', e => problems.push(String(e)));
-  page.setDefaultTimeout(12000);
-  await go(page, url);
-  return page;
-}
-async function go(page, url) {
-  await page.goto(new URL(url, BASE).href);
-  // Liga a árvore de acessibilidade do Flutter, a mesma usada por leitores de tela.
-  await page.locator('flt-semantics-placeholder').dispatchEvent('click');
-}
-const button = (p, name) => p.getByRole('button', { name, exact: true });
-const fill = async (p, label, v) => { const f = p.getByLabel(label, { exact: true }).last(); await f.click(); await p.waitForTimeout(80);
-  await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.insertText(v); await p.waitForTimeout(40); };
-const shot = async (p, name) => { if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/${name}.png` }); } };
-const text = (p, t) => p.getByText(t).first().waitFor();
+const MAIL = 'http://127.0.0.1:54324/api/v1';
 const link = async p => { await button(p, 'Copiar link').click(); await text(p, 'Link copiado.'); return p.evaluate(() => navigator.clipboard.readText()); };
 async function mailLink(to) {
   for (let i = 0; i < 40; i++) {
@@ -45,13 +18,13 @@ async function mailLink(to) {
   throw new Error('e-mail não chegou');
 }
 
-let page;
-try {
+await run(async state => {
+  let page;
   const admin = await newPlatformAdmin();
   const desktop = { width: 1280, height: 800 };
   const id = Date.now(), owner = `dono${id}@teste.local`, shop = `Oficina Teste ${id}`;
 
-  page = await open(desktop);
+  page = state.page = await open(desktop);
   await shot(page, '1-login');
   await fill(page, 'E-mail', admin.email); await fill(page, 'Senha', 'errada12345');
   await button(page, 'Entrar').click();
@@ -70,7 +43,7 @@ try {
   await page.context().close();
   console.log('ok: administração cadastra oficina e recebe o convite');
 
-  page = await open(desktop, invite);
+  page = state.page = await open(desktop, invite);
   await text(page, shop);
   await fill(page, 'Nome completo', 'Dono Teste'); await fill(page, 'Crie uma senha', PASSWORD);
   await shot(page, '3-convite');
@@ -86,8 +59,7 @@ try {
   await go(page, '/usuarios');
   await button(page, 'Convidar').click();
   await fill(page, 'E-mail', `mecanico${id}@teste.local`);
-  await button(page, 'Perfil de acesso').click();
-  await page.getByRole('menuitem', { name: 'Mecânico' }).or(button(page, 'Mecânico')).last().click();
+  await choose(page, 'Perfil de acesso', 'Mecânico');
   await button(page, 'Criar convite').click();
   await text(page, 'Convite criado'); await button(page, 'Fechar').click();
   await text(page, 'Convites pendentes');
@@ -104,7 +76,7 @@ try {
   await page.context().close();
   console.log('ok: dono convida, edita dados, vê auditoria e não entra na área central');
 
-  page = await open({ width: 390, height: 844 }, '/recuperar-senha');
+  page = state.page = await open({ width: 390, height: 844 }, '/recuperar-senha');
   await fill(page, 'E-mail', owner); await button(page, 'Enviar link').click(); await text(page, /Se houver uma conta/);
   await go(page, await mailLink(owner));
   await text(page, 'Nova senha'); await fill(page, 'Nova senha', 'OutraSenha456'); await button(page, 'Salvar nova senha').click();
@@ -113,9 +85,4 @@ try {
   console.log('ok: recuperação de senha no celular');
   const unexpected = problems.filter(p => !/status of 400/.test(p)); // 400 = senha errada proposital
   assert.deepEqual(unexpected, []);
-} catch (e) {
-  if (page && SHOTS) await page.screenshot({ path: `${SHOTS}/erro.png` }).catch(() => {});
-  console.error('Erros do navegador:', problems); console.error(e); process.exitCode = 1;
-} finally {
-  await browser.close(); server.close(); await db.end();
-}
+}, () => db.end());

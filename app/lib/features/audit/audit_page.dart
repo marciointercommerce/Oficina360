@@ -16,6 +16,15 @@ const _tables = {
   'company_members': 'Usuário',
   'member_permissions': 'Exceção individual',
   'invitations': 'Convite',
+  'employees': 'Colaborador',
+  'customers': 'Cliente',
+  'vehicles': 'Veículo',
+  'catalog_items': 'Item do catálogo',
+  'catalog_contributions': 'Sugestão ao catálogo mestre',
+  'service_orders': 'OS',
+  'service_order_items': 'Item da OS',
+  'service_checks': 'Conferência',
+  'service_order_photos': 'Foto da OS',
 };
 const _actions = {'insert': 'criado', 'update': 'alterado', 'delete': 'excluído'};
 

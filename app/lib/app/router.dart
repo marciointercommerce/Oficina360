@@ -7,8 +7,14 @@ import '../features/audit/audit_page.dart';
 import '../features/auth/auth_pages.dart';
 import '../features/auth/gate_pages.dart';
 import '../features/auth/invite_page.dart';
+import '../features/catalog/catalog_page.dart';
 import '../features/company/company_page.dart';
+import '../features/customers/customers_page.dart';
 import '../features/dashboard/dashboard_page.dart';
+import '../features/employees/employees_page.dart';
+import '../features/orders/order_list.dart';
+import '../features/orders/order_page.dart';
+import '../features/platform/master_catalog_page.dart';
 import '../features/platform/platform_page.dart';
 import '../features/shell/app_shell.dart';
 import '../features/team/roles_page.dart';
@@ -18,11 +24,20 @@ const _guest = {'/entrar', '/cadastro', '/recuperar-senha'};
 
 /// Permissão exigida por página da oficina.
 const pagePermission = {
+  '/os': 'service_orders.view',
+  '/clientes': 'customers.view',
+  '/catalogo': 'catalog.view',
+  '/colaboradores': 'employees.view',
   '/usuarios': 'users.view',
   '/perfis': 'users.view',
   '/oficina': 'company.view',
   '/auditoria': 'audit.view',
 };
+
+/// '/os/123' pertence à página '/os'.
+String basePage(String path) => '/${path.split('/').elementAtOrNull(1) ?? ''}';
+
+const platformPages = {'/plataforma', '/catalogo-mestre'};
 
 /// Regra de navegação pura, para poder ser testada sem interface.
 /// É conveniência de uso: o servidor recusa o acesso de qualquer forma.
@@ -39,14 +54,14 @@ String? resolveRedirect(SessionController s, String path, [String? from]) {
       return '/entrar';
     case SessionStage.ready:
       if (path == '/convite' || path == '/minha-conta') return null;
-      if (path == '/plataforma') return s.isPlatformAdmin ? null : '/';
+      if (platformPages.contains(path)) return s.isPlatformAdmin ? null : '/';
       final c = s.company;
       if (c == null) {
         if (s.isPlatformAdmin && s.data!.companies.isEmpty) return '/plataforma';
         return path == '/escolher-oficina' ? null : '/escolher-oficina';
       }
       if (c.access == 'blocked') return path == '/suspensa' ? null : '/suspensa';
-      final need = pagePermission[path];
+      final need = pagePermission[basePage(path)];
       if (need != null) return c.can(need) ? null : '/';
       return path == '/' || path == '/escolher-oficina' ? null : '/';
   }
@@ -84,6 +99,31 @@ GoRouter buildRouter(SessionController session) {
         builder: (_, state, child) => AppShell(path: state.uri.path, child: child),
         routes: [
           _page('/', const DashboardPage()),
+          GoRoute(
+            path: '/os',
+            pageBuilder: (_, s) => NoTransitionPage(
+              key: s.pageKey,
+              child: OrdersPage(key: ValueKey('${s.uri}'), status: s.uri.queryParameters['situacao']),
+            ),
+          ),
+          GoRoute(
+            path: '/os/:id',
+            pageBuilder: (_, s) => NoTransitionPage(
+              key: s.pageKey,
+              child: OrderPage(id: s.pathParameters['id']!),
+            ),
+          ),
+          _page('/clientes', const CustomersPage()),
+          GoRoute(
+            path: '/clientes/:id',
+            pageBuilder: (_, s) => NoTransitionPage(
+              key: s.pageKey,
+              child: CustomerPage(id: s.pathParameters['id']!),
+            ),
+          ),
+          _page('/catalogo', const CatalogPage()),
+          _page('/colaboradores', const EmployeesPage()),
+          _page('/catalogo-mestre', const MasterCatalogPage()),
           _page('/usuarios', const UsersPage()),
           _page('/perfis', const RolesPage()),
           _page('/oficina', const CompanyPage()),

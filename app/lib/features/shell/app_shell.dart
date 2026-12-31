@@ -10,6 +10,10 @@ import '../auth/auth_frame.dart';
 
 const _items = [
   ('/', 'Início', Icons.space_dashboard_outlined),
+  ('/os', 'Ordens de serviço', Icons.assignment_outlined),
+  ('/clientes', 'Clientes', Icons.contacts_outlined),
+  ('/catalogo', 'Catálogo', Icons.sell_outlined),
+  ('/colaboradores', 'Colaboradores', Icons.engineering_outlined),
   ('/usuarios', 'Usuários', Icons.group_outlined),
   ('/perfis', 'Perfis de acesso', Icons.verified_user_outlined),
   ('/oficina', 'Dados da oficina', Icons.garage_outlined),
@@ -24,8 +28,12 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<SessionController>();
+    // Saída ou troca de oficina: retira a página antes que ela tente se redesenhar sem dados.
+    if (s.data == null || (s.company == null && !platformPages.contains(path) && path != '/minha-conta')) {
+      return const Scaffold();
+    }
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final readOnly = path != '/plataforma' && path != '/minha-conta' && s.company?.access == 'read_only';
+    final readOnly = !platformPages.contains(path) && path != '/minha-conta' && s.company?.access == 'read_only';
     final body = Column(
       children: [
         if (readOnly)
@@ -65,7 +73,7 @@ class _Menu extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = session.company;
     Widget item(String to, String label, IconData icon) {
-      final on = path == to;
+      final on = basePage(path) == to;
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         child: ListTile(
@@ -132,6 +140,7 @@ class _Menu extends StatelessWidget {
                   if (session.isPlatformAdmin) ...[
                     const Divider(color: AppColors.graphiteSoft, height: 24),
                     item('/plataforma', 'Plataforma', Icons.domain_outlined),
+                    item('/catalogo-mestre', 'Catálogo mestre', Icons.library_books_outlined),
                   ],
                 ],
               ),

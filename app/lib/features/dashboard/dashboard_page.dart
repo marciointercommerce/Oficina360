@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme.dart';
+import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/validators.dart';
 import '../../core/widgets.dart';
 import '../../data/api.dart';
+import '../../data/operation_api.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -21,6 +23,33 @@ class DashboardPage extends StatelessWidget {
       title: first.isEmpty ? 'Início' : 'Olá, $first',
       subtitle: '${c.name} · CNPJ ${Validators.formatCnpj(c.cnpj)}',
       children: [
+        if (c.can('service_orders.view')) ...[
+          AsyncView<Map<String, int>>(
+            load: () => context.read<OperationApi>().orderCounts(c.id),
+            builder: (context, counts, _) => Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                for (final (status, detail) in const [
+                  ('awaiting_approval', 'Clientes para contatar'),
+                  ('waiting_parts', 'Paradas por falta de peça'),
+                  ('in_progress', 'Sendo feitas agora'),
+                  ('awaiting_check', 'Prontas para conferir'),
+                  ('finished', 'Prontas para entregar'),
+                ])
+                  _Tile(
+                    label: orderStatus[status]!,
+                    value: '${counts[status] ?? 0}',
+                    detail: detail,
+                    onTap: () => context.go('/os?situacao=$status'),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          Text('Conta', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+        ],
         Wrap(
           spacing: 16,
           runSpacing: 16,

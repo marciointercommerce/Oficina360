@@ -2,7 +2,7 @@
 
 SaaS de gestão para oficinas mecânicas e de preparação: um painel web, um aplicativo Android e um único servidor.
 
-**Situação:** Fases 1 e 2 (arquitetura e fundação). Veja [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Situação:** Fases 1 a 3 (arquitetura, fundação e operação da oficina). Veja [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 | Documento | Conteúdo |
 |---|---|

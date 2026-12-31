@@ -37,7 +37,7 @@ jobs:
         with: { node-version: '22' }
       - uses: supabase/setup-cli@v3
         with: { version: 3.8.0 }
-      - run: supabase start -x studio,imgproxy,realtime,logflare,vector,edge-runtime,supavisor,postgres-meta,storage-api
+      - run: supabase start -x studio,imgproxy,realtime,logflare,vector,edge-runtime,supavisor,postgres-meta
       - run: npm ci --prefix tests/backend
       - run: tests/backend/run-local.sh
       - uses: subosito/flutter-action@v2

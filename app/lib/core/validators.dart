@@ -21,6 +21,35 @@ abstract final class Validators {
     return true;
   }
 
+  static bool isCpf(String v) {
+    final s = v.replaceAll(RegExp(r'\D'), '');
+    if (s.length != 11 || RegExp(r'^(.)\1{10}$').hasMatch(s)) return false;
+    for (final n in [9, 10]) {
+      var sum = 0;
+      for (var i = 0; i < n; i++) {
+        sum += int.parse(s[i]) * (n + 1 - i);
+      }
+      if (sum * 10 % 11 % 10 != int.parse(s[n])) return false;
+    }
+    return true;
+  }
+
+  static String? document(String? v) {
+    final s = normalizeCnpj(v ?? '');
+    return s.isEmpty || isCpf(s) && s.length == 11 || isCnpj(s) ? null : 'CPF ou CNPJ inválido.';
+  }
+
+  static String formatDocument(String v) => v.length == 11
+      ? '${v.substring(0, 3)}.${v.substring(3, 6)}.${v.substring(6, 9)}-${v.substring(9)}'
+      : formatCnpj(v);
+
+  static String? plate(String? v) {
+    final s = normalizePlate(v ?? '');
+    return s.isEmpty || RegExp(r'^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$').hasMatch(s) ? null : 'Placa inválida.';
+  }
+
+  static String normalizePlate(String v) => v.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
+
   static String formatCnpj(String v) {
     final s = normalizeCnpj(v);
     if (s.length != 14) return v;

@@ -8,6 +8,7 @@ import 'app/router.dart';
 import 'app/theme.dart';
 import 'core/session.dart';
 import 'data/api.dart';
+import 'data/operation_api.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,12 +27,13 @@ Future<void> main() async {
   }
   await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseKey);
   final client = Supabase.instance.client;
-  runApp(OficinaApp(api: Api(client), session: SessionController(client)));
+  runApp(OficinaApp(api: Api(client), operation: OperationApi(client), session: SessionController(client)));
 }
 
 class OficinaApp extends StatefulWidget {
-  const OficinaApp({super.key, required this.api, required this.session});
+  const OficinaApp({super.key, required this.api, required this.operation, required this.session});
   final Api api;
+  final OperationApi operation;
   final SessionController session;
 
   @override
@@ -45,6 +47,7 @@ class _OficinaAppState extends State<OficinaApp> {
   Widget build(BuildContext context) => MultiProvider(
     providers: [
       Provider.value(value: widget.api),
+      Provider.value(value: widget.operation),
       ChangeNotifierProvider.value(value: widget.session),
     ],
     child: MaterialApp.router(

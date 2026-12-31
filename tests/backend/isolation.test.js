@@ -95,6 +95,7 @@ test('quem trabalha em duas oficinas não consegue mover registros entre elas', 
     const { error } = await a.owner.client.from(demo).update({ company_id: b.id }).eq('id', row.id);
     assert.equal(error.hint, 'company_immutable');
   } finally {
+    await db.query('delete from employees where company_id=$1 and member_id in (select id from company_members where user_id=$2)', [b.id, a.owner.id]);
     await db.query('delete from company_members where company_id=$1 and user_id=$2', [b.id, a.owner.id]);
   }
 });
