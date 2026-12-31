@@ -44,7 +44,7 @@ Os testes criam dados e recusam endereço que não seja local. `supabase db rese
 1. Criar o projeto no Supabase, de preferência em São Paulo (`sa-east-1`).
 2. `supabase link` e `supabase db push`.
 3. No painel: endereço do site, redirecionamentos, confirmação de e-mail, senha mínima de 10 e SMTP próprio. `config.jsonc` vale só para o ambiente local.
-4. Compilar o painel com a URL e a chave publicável do projeto e enviar `app/build/web` ao Cloudflare Pages. O arquivo `_headers` já leva a política de segurança.
+4. No Cloudflare Pages, ligar o repositório com o comando `bash tools/build-web-cloudflare.sh` e a saída `app/build/web`. Variáveis: `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (públicas) e, no ambiente de testes, `NOINDEX=1`. O arquivo `_headers` já leva a política de segurança.
 5. Concluir as pendências de SECURITY.md.
 
 ## Android

@@ -2,6 +2,9 @@
 
 ## 0.1.0 (não publicada)
 
+### Ambiente de testes (em preparação)
+- Script que compila o painel no Cloudflare Pages.
+
 ### Fase 3: operação da oficina
 - Colaboradores com ou sem acesso ao sistema, clientes, veículos e histórico.
 - Catálogo mestre com 69 itens iniciais, sugestões das oficinas, análise central, versões e importação sem preço.
