@@ -1,0 +1,5 @@
+{
+  "SUPABASE_URL": "http://127.0.0.1:54321",
+  "SUPABASE_PUBLISHABLE_KEY": "cole aqui a Publishable key de `supabase status`",
+  "SITE_URL": "http://127.0.0.1:8080"
+}
